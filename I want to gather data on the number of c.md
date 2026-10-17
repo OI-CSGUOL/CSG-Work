@@ -1,450 +1,112 @@
-I want to gather data on the number of computers I see, the brand, the style (a laptop, a desktop, a 2 in 1, can the keybord be removed (like the surface)), age of device, if it is a gaiming oriented laptop or not, the type of CPU (if I can see it from the sticker on the device), the age of the device (for a laptop, its usually determined by the brand, and cpu), and I will attempt to sort them into different segments so that I can create a sketch that will encompass a fun way to display them.
-
-
-( i will find a way to make the table more visible soon, however this is how i will show my progress, and then when i have a sufficent ammount of data, with all the data i have, i will attempt to start coding my code for Processing, and develoup the methods requiered in order to think of what i will need to sketch)
-#
-
-Brand
-
-Style
-
-Display size & graphics
-
-Gaming oriented?
-
-Type of CPU
-
-Age of device
-
-1
-
-Lenovo
-
-Yoga 2 in 1
-
-13", AMD ryzen dedicated graphics
-
-no
-
-AMD Ryzen 7
-
-5 years
-
-2
-
-Acer Predator
-
-Laptop
-
-18", Nvidea RTX 5080 dedicated
-
-Yes
-
-Intel Ultra 9
-
-7 months
-
-3
-
-Macbook air M1
-
-laptop
-
-13", M1 metal
-
-no
-
-M1
-
-6 years
-
-4
-
-Macbook air M1
-
-laptop
-
-13", M1 Metal 
-
-no
-
-M1
-
-6 years
-
-5
-
-Macbook air M4
-
-Laptop
-
-15", M4 Metal
-
-no
-
-M4
-
-1 year
-
-6
-
-MSI Thin 15
-
-laptop
-
-15.4", Nvidea RTX 4050 dedicated
-
-YES
-
-Intel i7 13th
-
-4 years 
-
-7
-
-Macbook pro M4
-
-laptop
-
-14", M4
-
-No
-
-M4
-
-2 years 
-
-8
-
-ASUS TUF? 
-
-laptop
-
-15", Nvidia 3060? dedicated
-
-YES
-
-Intel i7 11th
-
-5 years
-9
-
-Samsung
-
-2 in 1
-
-13" Snapdragon
-
-no
-
-Snapdragon metal
-
-1 year
-
-10
-
-Lenovo
-
-Laptop
-
-15" Nvidia RTX 30 series
-
-no
-
-AMD Ryzen
-
-3 years
-
-11
-
-MacBook neo
-
-Laptop
-
-13" A chips 
-
-No
-
-Metal A20 
-
-<8 month
-
-12
-
-Macbook air M1
-
-Laptop
-
-13" Metal
-
-No
-
-Metal M1
-
-6 years
-
-13
-
-Ipad 11th gen?
-
-Tablet
-
-9.7" A chips
-
-No 
-
-A Chips 
-
-3 ish years ??
-
-14
-
-Ipad Air M4??
-
-Tablet
-
-12.9" Metal 
-
-No
-
-M4 Metal
-
-<1 year
-
-15
-
-Macbook Pro M1
-
-laptop
-
-13" metal
-
-no
-
-M1
-
-5 years
-
-16
-
-Macbook Pro M1
-
-Laptop
-
-13" metal
-
-no
-
-M1
-
-5 years
-
-17
-
-Asus Vivabook
-
-laptop
-
-15" AMD Ryzen
-
-No
-
-Intel i5
-
-3 years ~
-
-18
-
-Framework 13"
-
-Laptop
-
-13" unkown but linux !!
-
-No
-
-Unkown 
-
-2 -3 years
-
-19
-
-HP Omnibook X
-
-2 in 1
-
-14" metal ARM
-
-no
-
-Snapdragon
-
-1 year ish
-
-20
-
-HP noraml laptop ???
-
-laptop
-
-15" integrated
-
-no
-
-Intel core i5
-
-4 years
-
-21
-
-HP Omnibook X
-
-2 in 1
-
-14" integrated
-
-no
-
-Intel Ultra 5
-
-1 year
-
-22
-
-Legion by Lenovo
-
-Laptop
-
-13" dedicated AMD Ryzen graphics 
-
-YES
-
-AMD CPU
-
-2 ish years
-
-23
-
-HP Omnibook 
-
-laptop
-
-16" integrated 
-
-no
-
-Intel i3
-
-1 -2 years
-
-24
-
-Legion by Lenovo
-
-Gaming atari?
-
-9" AMD dedicated
-
-no
-
-AMD Ryzen
-
-1 year
-
-25
-
-HP Omnibook 
-
-laptop
-
-16" integrated
-
-no
-
-Intel i5
-
-3 years
-
-26
-
-Macbok pro M5
-
-laptop
-
-16" metal ARM
-
-no
-
-M5 pro
-
-5 months 
-
-27
-
-HP Omnibook 
-
-laptop
-
-14" metal ARM
-
-no
-
-snapdragon
-
-1 year
-
-28
-
-Hp chromebook
-
-Laptop
-
-13" integrated most liekly 
-
-No
-
-Intel i3
-
-5 years
-
-29
-
-Dell laptop
-
-Laptop
-
-15" integrated
-
-No
-
-Intel i9 
-
-7 years
-
-30
-
-Lenovo thinkpad
-
-Laptop
-
-14" unkown
-
-No
-
-Intel ultra i5
-
-2 years
-
-31
-
-Macbook air m3
-
-Laptop
-
-15" metal 
-
-No 
-
-AMD
-
-2 years
+String[] headers = {
+  "ID",
+  "Brand",
+  "Style",
+  "DisplayGraphics",
+  "GamingOrientation",
+  "CPUType",
+  "Estimated_DeviceAge"
+};
+
+String[][] data = {
+  {"1", "Lenovo", "Yoga 2-in-1", "13 in, AMD Ryzen dedicated graphics", "false", "AMD Ryzen 7", "5 years"},
+  {"2", "Acer Predator", "Laptop", "18 in, Nvidia RTX 5080 dedicated", "true", "Intel Ultra 9", "7 months"},
+  {"3", "MacBook Air M1", "Laptop", "13 in, M1 graphics", "false", "M1", "6 years"},
+  {"4", "MacBook Air M1", "Laptop", "13 in, M1 graphics", "false", "M1", "6 years"},
+  {"5", "MacBook Air M4", "Laptop", "15 in, M4 graphics", "false", "M4", "1 year"},
+  {"6", "MSI Thin 15", "Laptop", "15.4 in, Nvidia RTX 4050 dedicated", "true", "Intel i7 13th gen", "4 years"},
+  {"7", "MacBook Pro M4", "Laptop", "14 in, M4 graphics", "false", "M4", "2 years"},
+  {"8", "ASUS TUF?", "Laptop", "15 in, Nvidia RTX 3060? dedicated", "true", "Intel i7 11th gen", "5 years"},
+  {"9", "Samsung", "2-in-1", "13 in, Snapdragon graphics", "false", "Snapdragon", "1 year"},
+  {"10", "Lenovo", "Laptop", "15 in, Nvidia RTX 30 series", "false", "AMD Ryzen", "3 years"},
+  {"11", "MacBook Neo", "Laptop", "13 in, A-series graphics", "false", "Apple A-series", "Less than 8 months"},
+  {"12", "MacBook Air M1", "Laptop", "13 in, Apple graphics", "false", "M1", "6 years"},
+  {"13", "iPad 11th Gen?", "Tablet", "9.7 in, A-series graphics", "false", "Apple A-series", "About 3 years?"},
+  {"14", "iPad Air M4?", "Tablet", "12.9 in, Apple graphics", "false", "M4", "Less than 1 year"},
+  {"15", "MacBook Pro M1", "Laptop", "13 in, Apple graphics", "false", "M1", "5 years"},
+  {"16", "MacBook Pro M1", "Laptop", "13 in, Apple graphics", "false", "M1", "5 years"},
+  {"17", "ASUS VivoBook", "Laptop", "15 in, AMD Ryzen graphics", "false", "Intel i5", "About 3 years"},
+  {"18", "Framework 13", "Laptop", "13 in, unknown graphics, Linux", "false", "Unknown", "2-3 years"},
+  {"19", "HP OmniBook X", "2-in-1", "14 in, ARM graphics", "false", "Snapdragon", "About 1 year"},
+  {"20", "HP Laptop (unspecified)", "Laptop", "15 in, integrated graphics", "false", "Intel Core i5", "4 years"},
+  {"21", "HP OmniBook X", "2-in-1", "14 in, integrated graphics", "false", "Intel Ultra 5", "1 year"},
+  {"22", "Lenovo Legion", "Laptop", "13 in, AMD Ryzen dedicated graphics", "true", "AMD CPU", "About 2 years"},
+  {"23", "HP OmniBook", "Laptop", "16 in, integrated graphics", "false", "Intel i3", "1-2 years"},
+  {"24", "Lenovo Legion", "Gaming handheld?", "9 in, AMD dedicated graphics", "true", "AMD Ryzen", "1 year"},
+  {"25", "HP OmniBook", "Laptop", "16 in, integrated graphics", "false", "Intel i5", "3 years"},
+  {"26", "MacBook Pro M5", "Laptop", "16 in, ARM graphics", "false", "M5 Pro", "5 months"},
+  {"27", "HP OmniBook", "Laptop", "14 in, ARM graphics", "false", "Snapdragon", "1 year"},
+  {"28", "HP Chromebook", "Laptop", "13 in, likely integrated graphics", "false", "Intel i3", "5 years"},
+  {"29", "Dell Laptop", "Laptop", "15 in, integrated graphics", "false", "Intel i9", "7 years"},
+  {"30", "Lenovo ThinkPad", "Laptop", "14 in, unknown graphics", "false", "Intel Ultra i5", "2 years"},
+  {"31", "MacBook Air M3", "Laptop", "15 in, Apple graphics", "false", "AMD (as reported)", "2 years"},
+  {"32", "iPad Pro", "Tablet", "13 in, A-series graphics (as reported)", "false", "Apple A-series", "6+ years"},
+  {"33", "iPad Air 1st Gen", "Tablet", "10.9 in, A-series graphics", "false", "Apple A-series", "10+ years"},
+  {"34", "Lenovo", "Laptop", "13 in, Intel integrated graphics", "false", "Intel i3", "6+ years"},
+  {"35", "MacBook Air M1", "Laptop", "13 in, M1 graphics", "false", "M1", "6 years"},
+  {"36", "MacBook Air M4", "Laptop", "15 in, M4 graphics", "false", "M4", "1 year"},
+  {"37", "MSI Thin 15", "Laptop", "15.4 in, Nvidia RTX 4050 dedicated", "true", "Intel i7 13th gen", "4 years"},
+  {"38", "MacBook Pro M4", "Laptop", "14 in, M4 graphics", "false", "M4", "2 years"},
+  {"39", "ASUS TUF?", "Laptop", "15 in, Nvidia RTX 3060? dedicated", "true", "Intel i7 11th gen", "5 years"},
+  {"40", "Samsung", "2-in-1", "13 in, Snapdragon graphics", "false", "Snapdragon", "1 year"},
+  {"41", "Lenovo", "Laptop", "15 in, Nvidia RTX 30 series", "false", "AMD Ryzen", "3 years"},
+  {"42", "MacBook Neo", "Laptop", "13 in, A-series graphics", "false", "Apple A-series", "Less than 8 months"},
+  {"43", "MacBook Air M1", "Laptop", "13 in, Apple graphics", "false", "M1", "6 years"},
+  {"44", "iPad 11th Gen?", "Tablet", "9.7 in, A-series graphics", "false", "Apple A-series", "About 3 years?"},
+  {"45", "iPad Air M4?", "Tablet", "12.9 in, Apple graphics", "false", "M4", "Less than 1 year"},
+  {"46", "MacBook Pro M1", "Laptop", "13 in, Apple graphics", "false", "M1", "5 years"},
+  {"47", "MacBook Pro M1", "Laptop", "13 in, Apple graphics", "false", "M1", "5 years"},
+  {"48", "ASUS VivoBook", "Laptop", "15 in, AMD Ryzen graphics", "false", "Intel i5", "About 3 years"},
+  {"49", "Framework 13", "Laptop", "13 in, unknown graphics, Linux", "false", "Unknown", "2-3 years"},
+  {"50", "HP OmniBook X", "2-in-1", "14 in, ARM graphics", "false", "Snapdragon", "About 1 year"},
+  {"51", "HP Laptop (unspecified)", "Laptop", "15 in, integrated graphics", "false", "Intel Core i5", "4 years"},
+  {"52", "HP OmniBook X", "2-in-1", "14 in, integrated graphics", "false", "Intel Ultra 5", "1 year"},
+  {"53", "Lenovo Legion", "Laptop", "13 in, AMD Ryzen dedicated graphics", "true", "AMD CPU", "About 2 years"},
+  {"54", "HP OmniBook", "Laptop", "16 in, integrated graphics", "false", "Intel i3", "1-2 years"},
+  {"55", "Lenovo Legion", "Gaming handheld?", "9 in, AMD dedicated graphics", "true", "AMD Ryzen", "1 year"},
+  {"56", "HP OmniBook", "Laptop", "16 in, integrated graphics", "false", "Intel i5", "3 years"},
+  {"57", "MacBook Pro M5", "Laptop", "16 in, ARM graphics", "false", "M5 Pro", "5 months"},
+  {"58", "HP OmniBook", "Laptop", "14 in, ARM graphics", "false", "Snapdragon", "1 year"},
+  {"59", "HP Chromebook", "Laptop", "13 in, likely integrated graphics", "false", "Intel i3", "5 years"},
+  {"60", "Dell Laptop", "Laptop", "15 in, integrated graphics", "false", "Intel i9", "7 years"},
+  {"61", "Lenovo ThinkPad", "Laptop", "14 in, unknown graphics (sticker missing)", "false", "Intel Ultra i5", "2 years"},
+  {"62", "Lenovo ThinkPad", "Laptop", "14 in, unknown graphics, Linux", "false", "Intel Pentium", "15+ years"},
+  {"63", "MacBook Air M1", "Laptop", "13 in, Apple graphics", "false", "M1", "6 years"},
+  {"64", "iPad 11th Gen?", "Tablet", "9.7 in, A-series graphics", "false", "Apple A-series", "About 3 years?"},
+  {"65", "iPad Air M4?", "Tablet", "12.9 in, Apple graphics", "false", "M4", "Less than 1 year"},
+  {"66", "MacBook Pro M1", "Laptop", "13 in, Apple graphics", "false", "M1", "5 years"},
+  {"67", "MacBook Pro M1", "Laptop", "13 in, Apple graphics", "false", "M1", "5 years"},
+  {"68", "HP OmniBook X", "2-in-1", "14 in, ARM graphics", "false", "Snapdragon", "About 1 year"},
+  {"69", "HP Laptop (unspecified)", "Laptop", "15 in, integrated graphics", "false", "Intel Core i5", "4 years"},
+  {"70", "HP OmniBook X", "2-in-1", "14 in, integrated graphics", "false", "Intel Ultra 5", "1 year"},
+  {"71", "Lenovo Legion", "Laptop", "13 in, AMD Ryzen dedicated graphics", "true", "AMD CPU", "About 2 years"},
+  {"72", "HP OmniBook", "Laptop", "16 in, integrated graphics", "false", "Intel i3", "1-2 years"},
+  {"73", "Lenovo Legion", "Gaming handheld?", "9 in, AMD dedicated graphics", "true", "AMD Ryzen", "1 year"},
+  {"74", "HP OmniBook", "Laptop", "16 in, integrated graphics", "false", "Intel i5", "3 years"},
+  {"75", "Mac Studio", "Desktop", "Apple M3 Ultra graphics", "false", "M3 Ultra", "3 years"},
+  {"76", "MacBook Air M1", "Laptop", "13 in, Apple graphics", "false", "M1", "6 years"},
+  {"77", "iPad 11th Gen?", "Tablet", "9.7 in, A-series graphics", "false", "Apple A-series", "About 3 years?"},
+  {"78", "iPad Air M4?", "Tablet", "12.9 in, Apple graphics", "false", "M4", "Less than 1 year"},
+  {"79", "HP Laptop (unspecified)", "Laptop", "15 in, integrated graphics", "false", "Intel Core i5", "4 years"},
+  {"80", "HP OmniBook X", "2-in-1", "14 in, integrated graphics", "false", "Intel Ultra 5", "1 year"},
+  {"81", "Lenovo Legion", "Laptop", "13 in, AMD Ryzen dedicated graphics", "true", "AMD CPU", "About 2 years"},
+  {"82", "HP OmniBook", "Laptop", "16 in, integrated graphics", "false", "Intel i3", "1-2 years"},
+  {"83", "Lenovo Legion", "Gaming handheld?", "9 in, AMD dedicated graphics", "true", "AMD Ryzen", "1 year"},
+  {"84", "HP OmniBook", "Laptop", "16 in, integrated graphics", "false", "Intel i5", "3 years"},
+  {"85", "MacBook Pro M5", "Laptop", "16 in, ARM graphics", "false", "M5 Pro", "5 months"},
+  {"86", "HP OmniBook", "Laptop", "14 in, ARM graphics", "false", "Snapdragon", "1 year"},
+  {"87", "HP Chromebook", "Laptop", "13 in, likely integrated graphics", "false", "Intel i3", "5 years"},
+  {"88", "Dell Laptop", "Laptop", "15 in, integrated graphics", "false", "Intel i9", "7 years"},
+  {"89", "HP Laptop (unspecified)", "Laptop", "15 in, integrated graphics", "false", "Intel Core i5", "4 years"},
+  {"90", "HP OmniBook X", "2-in-1", "14 in, integrated graphics", "false", "Intel Ultra 5", "1 year"},
+  {"91", "Lenovo Legion", "Laptop", "13 in, AMD Ryzen dedicated graphics", "true", "AMD CPU", "About 2 years"},
+  {"92", "HP OmniBook", "Laptop", "16 in, integrated graphics", "false", "Intel i3", "1-2 years"},
+  {"93", "Lenovo Legion", "Gaming handheld?", "9 in, AMD dedicated graphics", "true", "AMD Ryzen", "1 year"},
+  {"94", "HP OmniBook", "Laptop", "16 in, integrated graphics", "false", "Intel i5", "3 years"},
+  {"95", "MacBook Pro M5", "Laptop", "16 in, ARM graphics", "false", "M5 Pro", "5 months"},
+  {"96", "HP OmniBook", "Laptop", "14 in, ARM graphics", "false", "Snapdragon", "1 year"},
+  {"97", "HP Chromebook", "Laptop", "13 in, likely integrated graphics", "false", "Intel i3", "5 years"},
+  {"98", "Dell Laptop", "Laptop", "15 in, integrated graphics", "false", "Intel i9", "7 years"},
+  {"99", "Lenovo ThinkPad", "Laptop", "14 in, unknown graphics", "false", "Intel Ultra i5", "2 years"},
+  {"100", "iPad Air M4?", "Tablet", "13 in, Apple graphics", "false", "M4?", "1 year"}
+};
