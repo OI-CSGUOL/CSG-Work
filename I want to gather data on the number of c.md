@@ -1,3 +1,6 @@
+//more code will be added on with major adjustments to give a display of alleged art for the final assignment
+// add more adjustments, take from the website that was attached on the learning page on moodle4city from Prof jason, lecture 13 arts
+
 String[] headers = {
   "ID",
   "Brand",
