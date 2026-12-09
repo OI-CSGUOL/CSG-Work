@@ -1,0 +1,534 @@
+
+java
+
+import java.util.*;
+// ==========================================================
+// DEAR DATA
+// THE DEVICE COLLIDER
+// Inspired by CERN ALICE particle collision visualisations
+// ==========================================================
+ArrayList<Particle> particles = new ArrayList<Particle>();
+String filter = "ALL";
+boolean showConnections = false;
+boolean paused = false;
+float explosion = 0;
+float globalRotation = 0;
+int hovered = -1;
+color backgroundColor = color(2, 4, 13);
+// ==========================================================
+// SETUP
+// ==========================================================
+void setup() {
+  size(1200, 850, P2D);
+  smooth(8);
+  frameRate(60);
+surface.setTitle("DEAR DATA - THE DEVICE COLLIDER");
+background(backgroundColor);
+loadData();
+}
+// ==========================================================
+// MAIN DRAW
+// ==========================================================
+void draw() {
+// Preserve subtle particle trails
+  noStroke();
+  fill(2, 4, 13, 35);
+  rect(0, 0, width, height);
+drawDetectorBackground();
+if (!paused) {
+    globalRotation += 0.0003;
+    explosion *= 0.94;
+  }
+hovered = -1;
+  float closest = 35;
+// Find nearest particle endpoint
+  for (int i = 0; i < particles.size(); i++) {
+    Particle p = particles.get(i);
+if (!matchesFilter(p)) continue;
+float d = dist(mouseX, mouseY, p.endX(), p.endY());
+if (d < closest) {
+      closest = d;
+      hovered = i;
+    }
+  }
+// Draw tracks
+  blendMode(ADD);
+for (Particle p : particles) {
+    if (matchesFilter(p)) {
+      if (!paused) p.update();
+      p.display();
+    }
+  }
+// Draw collision centre
+  drawCollision();
+blendMode(BLEND);
+drawInterface();
+if (hovered >= 0) {
+    drawInformation(particles.get(hovered));
+  }
+}
+// ==========================================================
+// YOUR 100 OBSERVATIONS
+//
+// Format:
+// Brand | Style | Screen | Gaming | CPU | Age
+// ==========================================================
+void loadData() {
+String[] data = {
+"Lenovo|2in1|13|NO|AMD Ryzen 7|5",
+    "Acer Predator|Laptop|18|YES|Intel Ultra 9|0.6",
+    "Macbook Air M1|Laptop|13|NO|M1|6",
+    "Macbook Air M1|Laptop|13|NO|M1|6",
+    "Macbook Air M4|Laptop|15|NO|M4|1",
+    "MSI Thin 15|Laptop|15.4|YES|Intel i7 13th|4",
+    "Macbook Pro M4|Laptop|14|NO|M4|2",
+    "ASUS TUF|Laptop|15|YES|Intel i7 11th|5",
+    "Samsung|2in1|13|NO|Snapdragon|1",
+    "Lenovo|Laptop|15|NO|AMD Ryzen|3",
+"Macbook Neo|Laptop|13|NO|A20|0.6",
+    "Macbook Air M1|Laptop|13|NO|M1|6",
+    "iPad 11th gen|Tablet|9.7|NO|A chips|3",
+    "iPad Air M4|Tablet|12.9|NO|M4|0.5",
+    "Macbook Pro M1|Laptop|13|NO|M1|5",
+    "Macbook Pro M1|Laptop|13|NO|M1|5",
+    "Asus Vivobook|Laptop|15|NO|Intel i5|3",
+    "Framework 13|Laptop|13|NO|Unknown|2.5",
+    "HP Omnibook X|2in1|14|NO|Snapdragon|1",
+    "HP Laptop|Laptop|15|NO|Intel i5|4",
+"HP Omnibook X|2in1|14|NO|Intel Ultra 5|1",
+    "Lenovo Legion|Laptop|13|YES|AMD Ryzen|2",
+    "HP Omnibook|Laptop|16|NO|Intel i3|1.5",
+    "Lenovo Legion|Laptop|9|NO|AMD Ryzen|1",
+    "HP Omnibook|Laptop|16|NO|Intel i5|3",
+    "Macbook Pro M5|Laptop|16|NO|M5 Pro|0.4",
+    "HP Omnibook|Laptop|14|NO|Snapdragon|1",
+    "HP Chromebook|Laptop|13|NO|Intel i3|5",
+    "Dell|Laptop|15|NO|Intel i9|7",
+    "Lenovo Thinkpad|Laptop|14|NO|Intel Ultra 5|2",
+"Macbook Air M3|Laptop|15|NO|M3|2",
+    "iPad Pro 13|Tablet|13|NO|A chips|6",
+    "iPad Air 1st gen|Tablet|10.9|NO|A series|10",
+    "Lenovo|Laptop|13|NO|Intel i3|6",
+    "Macbook Air M1|Laptop|13|NO|M1|6",
+    "Macbook Air M4|Laptop|15|NO|M4|1",
+    "MSI Thin 15|Laptop|15.4|YES|Intel i7 13th|4",
+    "Macbook Pro M4|Laptop|14|NO|M4|2",
+    "ASUS TUF|Laptop|15|YES|Intel i7 11th|5",
+    "Samsung|2in1|13|NO|Snapdragon|1",
+"Lenovo|Laptop|15|NO|AMD Ryzen|3",
+    "Macbook Neo|Laptop|13|NO|A20|0.6",
+    "Macbook Air M1|Laptop|13|NO|M1|6",
+    "iPad 11th gen|Tablet|9.7|NO|A chips|3",
+    "iPad Air M4|Tablet|12.9|NO|M4|0.5",
+    "Macbook Pro M1|Laptop|13|NO|M1|5",
+    "Macbook Pro M1|Laptop|13|NO|M1|5",
+    "Asus Vivobook|Laptop|15|NO|Intel i5|3",
+    "Framework 13|Laptop|13|NO|Unknown|2.5",
+    "HP Omnibook X|2in1|14|NO|Snapdragon|1",
+"HP Laptop|Laptop|15|NO|Intel i5|4",
+    "HP Omnibook X|2in1|14|NO|Intel Ultra 5|1",
+    "Lenovo Legion|Laptop|13|YES|AMD Ryzen|2",
+    "HP Omnibook|Laptop|16|NO|Intel i3|1.5",
+    "Lenovo Legion|Laptop|9|NO|AMD Ryzen|1",
+    "HP Omnibook|Laptop|16|NO|Intel i5|3",
+    "Macbook Pro M5|Laptop|16|NO|M5 Pro|0.4",
+    "HP Omnibook|Laptop|14|NO|Snapdragon|1",
+    "HP Chromebook|Laptop|13|NO|Intel i3|5",
+    "Dell|Laptop|15|NO|Intel i9|7",
+"Lenovo Thinkpad|Laptop|14|NO|Intel Ultra 5|2",
+    "Lenovo Thinkpad|Laptop|14|NO|Intel Pentium|15",
+    "Macbook Air M1|Laptop|13|NO|M1|6",
+    "iPad 11th gen|Tablet|9.7|NO|A chips|3",
+    "iPad Air M4|Tablet|12.9|NO|M4|0.5",
+    "Macbook Pro M1|Laptop|13|NO|M1|5",
+    "Macbook Pro M1|Laptop|13|NO|M1|5",
+    "HP Omnibook X|2in1|14|NO|Snapdragon|1",
+    "HP Laptop|Laptop|15|NO|Intel i5|4",
+    "HP Omnibook X|2in1|14|NO|Intel Ultra 5|1",
+"Lenovo Legion|Laptop|13|YES|AMD Ryzen|2",
+    "HP Omnibook|Laptop|16|NO|Intel i3|1.5",
+    "Lenovo Legion|Laptop|9|NO|AMD Ryzen|1",
+    "HP Omnibook|Laptop|16|NO|Intel i5|3",
+    "Mac Studio|Desktop|0|NO|M3 Ultra|3",
+    "Macbook Air M1|Laptop|13|NO|M1|6",
+    "iPad 11th gen|Tablet|9.7|NO|A chips|3",
+    "iPad Air M4|Tablet|12.9|NO|M4|0.5",
+    "HP Laptop|Laptop|15|NO|Intel i5|4",
+    "HP Omnibook X|2in1|14|NO|Intel Ultra 5|1",
+"Lenovo Legion|Laptop|13|YES|AMD Ryzen|2",
+    "HP Omnibook|Laptop|16|NO|Intel i3|1.5",
+    "Lenovo Legion|Laptop|9|NO|AMD Ryzen|1",
+    "HP Omnibook|Laptop|16|NO|Intel i5|3",
+    "Macbook Pro M5|Laptop|16|NO|M5 Pro|0.4",
+    "HP Omnibook|Laptop|14|NO|Snapdragon|1",
+    "HP Chromebook|Laptop|13|NO|Intel i3|5",
+    "Dell|Laptop|15|NO|Intel i9|7",
+    "HP Laptop|Laptop|15|NO|Intel i5|4",
+    "HP Omnibook X|2in1|14|NO|Intel Ultra 5|1",
+"Lenovo Legion|Laptop|13|YES|AMD Ryzen|2",
+    "HP Omnibook|Laptop|16|NO|Intel i3|1.5",
+    "Lenovo Legion|Laptop|9|NO|AMD Ryzen|1",
+    "HP Omnibook|Laptop|16|NO|Intel i5|3",
+    "Macbook Pro M5|Laptop|16|NO|M5 Pro|0.4",
+    "HP Omnibook|Laptop|14|NO|Snapdragon|1",
+    "HP Chromebook|Laptop|13|NO|Intel i3|5",
+    "Dell|Laptop|15|NO|Intel i9|7",
+    "Lenovo Thinkpad|Laptop|14|NO|Intel Ultra 5|2",
+    "iPad Air M4|Tablet|13|NO|M4|1"
+  };
+for (int i = 0; i < data.length; i++) {
+String[] v = split(data[i], '|');
+Particle p = new Particle(
+      i+1,
+      v[0],
+      v[1],
+      float(v[2]),
+      v[3],
+      v[4],
+      float(v[5])
+    );
+particles.add(p);
+  }
+println("Loaded observations: " + particles.size());
+}
+// ==========================================================
+// PARTICLE CLASS
+// ==========================================================
+class Particle {
+int id;
+String brand;
+  String style;
+  String gaming;
+  String cpu;
+float screen;
+  float age;
+float angle;
+  float length;
+  float curvature;
+  float speed;
+  float progress;
+float thickness;
+color c;
+ArrayList<PVector> track = new ArrayList<PVector>();
+Particle(int number, String b, String s,
+           float sc, String g, String cp, float a) {
+id = number;
+    brand = b;
+    style = s;
+    screen = sc;
+    gaming = g;
+    cpu = cp;
+    age = a;
+// Spread particles around the detector
+    angle = random(TWO_PI);
+// Screen size controls track thickness
+    thickness = map(constrain(screen, 7, 18),
+                    7, 18, 0.7, 2.4);
+// Device age affects trajectory length
+    length = map(constrain(age, 0, 15),
+                 0, 15, 170, 390);
+// Slight curvature gives the tracks a magnetic-field look
+    curvature = random(-0.8, 0.8);
+// Different speeds create layered motion
+    speed = random(0.0015, 0.005);
+progress = random(0.55, 1.0);
+c = getBrandColor(brand);
+createTrack();
+  }
+// --------------------------------------------------------
+  // CREATE CURVED PARTICLE TRAJECTORY
+  // --------------------------------------------------------
+void createTrack() {
+track.clear();
+for (int i = 0; i <= 100; i++) {
+float t = i / 100.0;
+float r = length * t;
+float bend = curvature * t * t;
+float a = angle + bend;
+float x = width/2 + cos(a)*r;
+      float y = height/2 + sin(a)*r;
+// Small irregularities make tracks organic
+      x += sin(t*12 + id)*t*4;
+      y += cos(t*10 + id)*t*4;
+track.add(new PVector(x, y));
+    }
+  }
+void update() {
+progress += speed;
+if (progress > 1.0) {
+      progress = 0.05;
+      angle += random(-0.08, 0.08);
+      createTrack();
+    }
+// Explosion temporarily extends the trajectories
+    if (explosion > 1) {
+      progress += explosion * 0.0001;
+    }
+  }
+
+java
+
+import java.util.*;
+// ==========================================================
+// DEAR DATA
+// THE DEVICE COLLIDER
+// Inspired by CERN ALICE particle collision visualisations
+// ==========================================================
+ArrayList<Particle> particles = new ArrayList<Particle>();
+String filter = "ALL";
+boolean showConnections = false;
+boolean paused = false;
+float explosion = 0;
+float globalRotation = 0;
+int hovered = -1;
+color backgroundColor = color(2, 4, 13);
+// ==========================================================
+// SETUP
+// ==========================================================
+void setup() {
+  size(1200, 850, P2D);
+  smooth(8);
+  frameRate(60);
+surface.setTitle("DEAR DATA - THE DEVICE COLLIDER");
+background(backgroundColor);
+loadData();
+}
+// ==========================================================
+// MAIN DRAW
+// ==========================================================
+void draw() {
+// Preserve subtle particle trails
+  noStroke();
+  fill(2, 4, 13, 35);
+  rect(0, 0, width, height);
+drawDetectorBackground();
+if (!paused) {
+    globalRotation += 0.0003;
+    explosion *= 0.94;
+  }
+hovered = -1;
+  float closest = 35;
+// Find nearest particle endpoint
+  for (int i = 0; i < particles.size(); i++) {
+    Particle p = particles.get(i);
+if (!matchesFilter(p)) continue;
+float d = dist(mouseX, mouseY, p.endX(), p.endY());
+if (d < closest) {
+      closest = d;
+      hovered = i;
+    }
+  }
+// Draw tracks
+  blendMode(ADD);
+for (Particle p : particles) {
+    if (matchesFilter(p)) {
+      if (!paused) p.update();
+      p.display();
+    }
+  }
+// Draw collision centre
+  drawCollision();
+blendMode(BLEND);
+drawInterface();
+if (hovered >= 0) {
+    drawInformation(particles.get(hovered));
+  }
+}
+// ==========================================================
+// YOUR 100 OBSERVATIONS
+//
+// Format:
+// Brand | Style | Screen | Gaming | CPU | Age
+// ==========================================================
+void loadData() {
+String[] data = {
+"Lenovo|2in1|13|NO|AMD Ryzen 7|5",
+    "Acer Predator|Laptop|18|YES|Intel Ultra 9|0.6",
+    "Macbook Air M1|Laptop|13|NO|M1|6",
+    "Macbook Air M1|Laptop|13|NO|M1|6",
+    "Macbook Air M4|Laptop|15|NO|M4|1",
+    "MSI Thin 15|Laptop|15.4|YES|Intel i7 13th|4",
+    "Macbook Pro M4|Laptop|14|NO|M4|2",
+    "ASUS TUF|Laptop|15|YES|Intel i7 11th|5",
+    "Samsung|2in1|13|NO|Snapdragon|1",
+    "Lenovo|Laptop|15|NO|AMD Ryzen|3",
+"Macbook Neo|Laptop|13|NO|A20|0.6",
+    "Macbook Air M1|Laptop|13|NO|M1|6",
+    "iPad 11th gen|Tablet|9.7|NO|A chips|3",
+    "iPad Air M4|Tablet|12.9|NO|M4|0.5",
+    "Macbook Pro M1|Laptop|13|NO|M1|5",
+    "Macbook Pro M1|Laptop|13|NO|M1|5",
+    "Asus Vivobook|Laptop|15|NO|Intel i5|3",
+    "Framework 13|Laptop|13|NO|Unknown|2.5",
+    "HP Omnibook X|2in1|14|NO|Snapdragon|1",
+    "HP Laptop|Laptop|15|NO|Intel i5|4",
+"HP Omnibook X|2in1|14|NO|Intel Ultra 5|1",
+    "Lenovo Legion|Laptop|13|YES|AMD Ryzen|2",
+    "HP Omnibook|Laptop|16|NO|Intel i3|1.5",
+    "Lenovo Legion|Laptop|9|NO|AMD Ryzen|1",
+    "HP Omnibook|Laptop|16|NO|Intel i5|3",
+    "Macbook Pro M5|Laptop|16|NO|M5 Pro|0.4",
+    "HP Omnibook|Laptop|14|NO|Snapdragon|1",
+    "HP Chromebook|Laptop|13|NO|Intel i3|5",
+    "Dell|Laptop|15|NO|Intel i9|7",
+    "Lenovo Thinkpad|Laptop|14|NO|Intel Ultra 5|2",
+"Macbook Air M3|Laptop|15|NO|M3|2",
+    "iPad Pro 13|Tablet|13|NO|A chips|6",
+    "iPad Air 1st gen|Tablet|10.9|NO|A series|10",
+    "Lenovo|Laptop|13|NO|Intel i3|6",
+    "Macbook Air M1|Laptop|13|NO|M1|6",
+    "Macbook Air M4|Laptop|15|NO|M4|1",
+    "MSI Thin 15|Laptop|15.4|YES|Intel i7 13th|4",
+    "Macbook Pro M4|Laptop|14|NO|M4|2",
+    "ASUS TUF|Laptop|15|YES|Intel i7 11th|5",
+    "Samsung|2in1|13|NO|Snapdragon|1",
+"Lenovo|Laptop|15|NO|AMD Ryzen|3",
+    "Macbook Neo|Laptop|13|NO|A20|0.6",
+    "Macbook Air M1|Laptop|13|NO|M1|6",
+    "iPad 11th gen|Tablet|9.7|NO|A chips|3",
+    "iPad Air M4|Tablet|12.9|NO|M4|0.5",
+    "Macbook Pro M1|Laptop|13|NO|M1|5",
+    "Macbook Pro M1|Laptop|13|NO|M1|5",
+    "Asus Vivobook|Laptop|15|NO|Intel i5|3",
+    "Framework 13|Laptop|13|NO|Unknown|2.5",
+    "HP Omnibook X|2in1|14|NO|Snapdragon|1",
+"HP Laptop|Laptop|15|NO|Intel i5|4",
+    "HP Omnibook X|2in1|14|NO|Intel Ultra 5|1",
+    "Lenovo Legion|Laptop|13|YES|AMD Ryzen|2",
+    "HP Omnibook|Laptop|16|NO|Intel i3|1.5",
+    "Lenovo Legion|Laptop|9|NO|AMD Ryzen|1",
+    "HP Omnibook|Laptop|16|NO|Intel i5|3",
+    "Macbook Pro M5|Laptop|16|NO|M5 Pro|0.4",
+    "HP Omnibook|Laptop|14|NO|Snapdragon|1",
+    "HP Chromebook|Laptop|13|NO|Intel i3|5",
+    "Dell|Laptop|15|NO|Intel i9|7",
+"Lenovo Thinkpad|Laptop|14|NO|Intel Ultra 5|2",
+    "Lenovo Thinkpad|Laptop|14|NO|Intel Pentium|15",
+    "Macbook Air M1|Laptop|13|NO|M1|6",
+    "iPad 11th gen|Tablet|9.7|NO|A chips|3",
+    "iPad Air M4|Tablet|12.9|NO|M4|0.5",
+    "Macbook Pro M1|Laptop|13|NO|M1|5",
+    "Macbook Pro M1|Laptop|13|NO|M1|5",
+    "HP Omnibook X|2in1|14|NO|Snapdragon|1",
+    "HP Laptop|Laptop|15|NO|Intel i5|4",
+    "HP Omnibook X|2in1|14|NO|Intel Ultra 5|1",
+"Lenovo Legion|Laptop|13|YES|AMD Ryzen|2",
+    "HP Omnibook|Laptop|16|NO|Intel i3|1.5",
+    "Lenovo Legion|Laptop|9|NO|AMD Ryzen|1",
+    "HP Omnibook|Laptop|16|NO|Intel i5|3",
+    "Mac Studio|Desktop|0|NO|M3 Ultra|3",
+    "Macbook Air M1|Laptop|13|NO|M1|6",
+    "iPad 11th gen|Tablet|9.7|NO|A chips|3",
+    "iPad Air M4|Tablet|12.9|NO|M4|0.5",
+    "HP Laptop|Laptop|15|NO|Intel i5|4",
+    "HP Omnibook X|2in1|14|NO|Intel Ultra 5|1",
+"Lenovo Legion|Laptop|13|YES|AMD Ryzen|2",
+    "HP Omnibook|Laptop|16|NO|Intel i3|1.5",
+    "Lenovo Legion|Laptop|9|NO|AMD Ryzen|1",
+    "HP Omnibook|Laptop|16|NO|Intel i5|3",
+    "Macbook Pro M5|Laptop|16|NO|M5 Pro|0.4",
+    "HP Omnibook|Laptop|14|NO|Snapdragon|1",
+    "HP Chromebook|Laptop|13|NO|Intel i3|5",
+    "Dell|Laptop|15|NO|Intel i9|7",
+    "HP Laptop|Laptop|15|NO|Intel i5|4",
+    "HP Omnibook X|2in1|14|NO|Intel Ultra 5|1",
+"Lenovo Legion|Laptop|13|YES|AMD Ryzen|2",
+    "HP Omnibook|Laptop|16|NO|Intel i3|1.5",
+    "Lenovo Legion|Laptop|9|NO|AMD Ryzen|1",
+    "HP Omnibook|Laptop|16|NO|Intel i5|3",
+    "Macbook Pro M5|Laptop|16|NO|M5 Pro|0.4",
+    "HP Omnibook|Laptop|14|NO|Snapdragon|1",
+    "HP Chromebook|Laptop|13|NO|Intel i3|5",
+    "Dell|Laptop|15|NO|Intel i9|7",
+    "Lenovo Thinkpad|Laptop|14|NO|Intel Ultra 5|2",
+    "iPad Air M4|Tablet|13|NO|M4|1"
+  };
+for (int i = 0; i < data.length; i++) {
+String[] v = split(data[i], '|');
+Particle p = new Particle(
+      i+1,
+      v[0],
+      v[1],
+      float(v[2]),
+      v[3],
+      v[4],
+      float(v[5])
+    );
+particles.add(p);
+  }
+println("Loaded observations: " + particles.size());
+}
+// ==========================================================
+// PARTICLE CLASS
+// ==========================================================
+class Particle {
+int id;
+String brand;
+  String style;
+  String gaming;
+  String cpu;
+float screen;
+  float age;
+float angle;
+  float length;
+  float curvature;
+  float speed;
+  float progress;
+float thickness;
+color c;
+ArrayList<PVector> track = new ArrayList<PVector>();
+Particle(int number, String b, String s,
+           float sc, String g, String cp, float a) {
+id = number;
+    brand = b;
+    style = s;
+    screen = sc;
+    gaming = g;
+    cpu = cp;
+    age = a;
+// Spread particles around the detector
+    angle = random(TWO_PI);
+// Screen size controls track thickness
+    thickness = map(constrain(screen, 7, 18),
+                    7, 18, 0.7, 2.4);
+// Device age affects trajectory length
+    length = map(constrain(age, 0, 15),
+                 0, 15, 170, 390);
+// Slight curvature gives the tracks a magnetic-field look
+    curvature = random(-0.8, 0.8);
+// Different speeds create layered motion
+    speed = random(0.0015, 0.005);
+progress = random(0.55, 1.0);
+c = getBrandColor(brand);
+createTrack();
+  }
+// --------------------------------------------------------
+  // CREATE CURVED PARTICLE TRAJECTORY
+  // --------------------------------------------------------
+void createTrack() {
+track.clear();
+for (int i = 0; i <= 100; i++) {
+float t = i / 100.0;
+float r = length * t;
+float bend = curvature * t * t;
+float a = angle + bend;
+float x = width/2 + cos(a)*r;
+      float y = height/2 + sin(a)*r;
+// Small irregularities make tracks organic
+      x += sin(t*12 + id)*t*4;
+      y += cos(t*10 + id)*t*4;
+track.add(new PVector(x, y));
+    }
+  }
+void update() {
+progress += speed;
+if (progress > 1.0) {
+      progress = 0.05;
+      angle += random(-0.08, 0.08);
+      createTrack();
+    }
+// Explosion temporarily extends the trajectories
+    if (explosion > 1) {
+      progress += explosion * 0.0001;
+    }
+  }
