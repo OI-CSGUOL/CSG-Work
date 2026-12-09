@@ -1,0 +1,803 @@
+//this is the 2nd part of the asssessment:
+
+/* we want to import everything in the java utility package as we have ArrayList in our code which exists in this package */
+import java.util.*;
+
+// ===============================================================================================================================
+// THE DEAR DATA ASSESSMENT TO SUBMIT TO MOODLE?
+// THE LARGE DEVICE COLLIDER - INSPIRED BY THE LARGE HADRON COLLIDER FROM PHYSICS (see below)
+// Inspired by CERN ALICE particle collision visualisations
+// ===============================================================================================================================
+
+/*below, we will declare (&inialise/instantiate) the global varaible:  remember in code that 'particles' is the variable name.
+we equate it to the below, which creates a new empty ArrayList object in memory and assigns it to particles - our aim to for every function 
+below to read it and modify it later on (which is why its called a global variable) */
+
+//ALL THE BELOW UNTIL WE REACH THE SETUP LINE ARE GLOBAL VARIABLES WHICH HAVE BEEN DECLARED
+
+ArrayList<Particle> particles = new ArrayList<Particle>();
+
+String filter = "ALL";
+boolean showConnections = false;
+boolean paused = false;
+
+float explosion = 0;
+float globalRotation = 0;
+
+int hovered = -1;
+
+color backgroundColor = color(2, 4, 13);
+
+
+// ===============================================================================================================================
+// SETUP :
+
+
+void setup() {
+  // here in the 3rd arg, we use P2D, which selects the 2D renderer that uses hardware acceleration for smoother crispier graphics.
+  size(1200, 850, P2D);
+  //ensuring that we use some software called anti-aliasing with a quality level of 8 - basically to increase quality
+  smooth(8);
+  surface.setTitle("DEAR DATA - THE LARGE HARDWARE COLLIDER (the LHC)");
+//here we recall the global variable stored above.
+  background(backgroundColor);
+/*here we call the loadData() function that is defined later in the sketch, this results in the population of the 'particles' arraylist with 
+100 'Particle' objects created below.*/
+  loadData();
+}
+
+// ===============================================================================================================================
+// MAIN DRAW: here we create the main animation loop which will basically display our particle(s)
+
+void draw() {
+
+//we are aiming to preserve the particle trails in a subtle way by doing the below.
+  noStroke();
+  fill(2, 4, 13, 35);
+  rect(0, 0, width, height);
+
+//here, we have called on another method/function that draws the concentric rings and radial guide lines from the central concourse of the 
+//particles:
+  drawDetectorBackground();
+
+/*the if statment - we are saying that if we are not paused, then we have a small incrimental increase in the global roatation which 
+acts like the background detector, and we muliply the explositon by less then 1 (in my case its 0.94) to make the explosion value decay
+towards 0, such that a collision flash fades out smoothly insted of disappering instantly*/
+  if (!paused) {
+    globalRotation += 0.0003;
+    explosion *= 0.94;
+  }
+
+//continuing the draw method, so we reset the hovered particle index to -1 at the start of every frame.
+  hovered = -1;
+//we declare a local float variable called closest, and initalized it to 35, it tracks the smallest distance found between the mouse and any
+//particle end point, basicallt we say that 35 pixles is the max distance that counts as hovering on a paricle to display its intel
+  float closest = 35;
+
+
+/*This is a for loop which finds the nearest particle endpoint, we declare i =0 initally, continues while i<number of particles in array
+list, and while that condition is true, we increase i by 1, then we get the Particle object at position i from the arraylsit and assign it
+to a local variable p for further use, then we call on the method matchesFilter(p) within our if loop - and if this is flase, then we 
+simply continue (as seen with the keyword coninue) and this skips the rest of the loop iteration and jumps to the next particle, ensuring that
+filtered out particles (which we may or may not have removed by pressing a few buttons) are not considered for hovering*/
+  for (int i = 0; i < particles.size(); i++) {
+    Particle p = particles.get(i);
+
+    if (!matchesFilter(p)) continue;
+
+    float d = dist(mouseX, mouseY, p.endX(), p.endY());
+
+    if (d < closest) {
+      closest = d;
+      hovered = i;
+    }
+  }
+
+/*Now lets attempt to draw the tracks :   we will set the blendMode() to ADD, this results in colours added together to give this morphed look
+and thus overlapping particles can give a ligher and brighter effect, we then make a for loop which iterates over every 'particle' object p 
+in the 'particles' ArrayList, which contains a nested if statment such that if the current particle matches the active filter it may procceed, 
+otherwise, filtered out partivles are not drawn at all. if it proceeded, then we have the 2nd if loop, such that if the sketch is not paused,
+we call the particles update method (basicallt the p.update()) to advance its animation progress along its track, and then call onto
+the particl's diplay to display it ,and we close the loop*/
+  blendMode(ADD);
+
+  for (Particle p : particles) {
+    if (matchesFilter(p)) {
+      if (!paused) p.update();
+      p.display();
+    }
+  }
+
+/*we now want to draw the collision center (as if this is the big bang - but its just more then 2 particles colliding) by calling on the
+custom function that draws the central "collision" glow at the midle of the screen (see below), and then we switch the blend mode back to 
+normal such taht the subsequent elements are imaged with the standard alpha blending rather then the glow -to give the illusion that 
+the particle has indeed passed that location and indeed time has passed.  we call then onto drawInterface() which is just a costom function
+that we have defined below that draws the on screen title, statistics */
+  drawCollision();
+
+  blendMode(BLEND);
+
+  drawInterface();
+//here we have an if loop such that if (ofc we call the above and below hovered thing) hovered >=0 (i.e. we are hovering over a particle), 
+//the particle must give us the information and draws it (by calling drawInformation) and thus drawing a small data tooltop near the mouse 
+//where the particel has been hovering in the last location where the mouse has hovered over the particle
+  if (hovered >= 0) {
+    drawInformation(particles.get(hovered));
+  }
+}
+
+
+
+
+//HERE WE END WITH THE SETUP AND DRAW METHODS.
+
+
+// ===============================================================================================================================
+// ===============================================================================================================================
+// ===============================================================================================================================
+// ===============================================================================================================================
+// ===============================================================================================================================
+// ===============================================================================================================================
+// ===============================================================================================================================
+// ===============================================================================================================================
+// ===============================================================================================================================
+
+
+// THE 100 OBSERVATIONS
+//
+// Format goes as follows :
+// Brand | Style | Screen | Gaming | CPU | Age
+// ==========================================================
+
+
+//here, we define the custom loadData() function, we declare a local string array to this function and we begin initilizing it with a list of 
+//string literals, such that each string is 1 observation which goes as follows :Brand | Style | Screen | Gaming | CPU | Age
+
+
+void loadData() {
+
+  String[] data = {
+
+    "Lenovo|2in1|13|NO|AMD Ryzen 7|5",
+    "Acer Predator|Laptop|18|YES|Intel Ultra 9|0.6",
+    "Macbook Air M1|Laptop|13|NO|M1|6",
+    "Macbook Air M1|Laptop|13|NO|M1|6",
+    "Macbook Air M4|Laptop|15|NO|M4|1",
+    "MSI Thin 15|Laptop|15.4|YES|Intel i7 13th|4",
+    "Macbook Pro M4|Laptop|14|NO|M4|2",
+    "ASUS TUF|Laptop|15|YES|Intel i7 11th|5",
+    "Samsung|2in1|13|NO|Snapdragon|1",
+    "Lenovo|Laptop|15|NO|AMD Ryzen|3",
+
+    "Macbook Neo|Laptop|13|NO|A20|0.6",
+    "Macbook Air M1|Laptop|13|NO|M1|6",
+    "iPad 11th gen|Tablet|9.7|NO|A chips|3",
+    "iPad Air M4|Tablet|12.9|NO|M4|0.5",
+    "Macbook Pro M1|Laptop|13|NO|M1|5",
+    "Macbook Pro M1|Laptop|13|NO|M1|5",
+    "Asus Vivobook|Laptop|15|NO|Intel i5|3",
+    "Framework 13|Laptop|13|NO|Unknown|2.5",
+    "HP Omnibook X|2in1|14|NO|Snapdragon|1",
+    "HP Laptop|Laptop|15|NO|Intel i5|4",
+
+    "HP Omnibook X|2in1|14|NO|Intel Ultra 5|1",
+    "Lenovo Legion|Laptop|13|YES|AMD Ryzen|2",
+    "HP Omnibook|Laptop|16|NO|Intel i3|1.5",
+    "Lenovo Legion|Laptop|9|NO|AMD Ryzen|1",
+    "HP Omnibook|Laptop|16|NO|Intel i5|3",
+    "Macbook Pro M5|Laptop|16|NO|M5 Pro|0.4",
+    "HP Omnibook|Laptop|14|NO|Snapdragon|1",
+    "HP Chromebook|Laptop|13|NO|Intel i3|5",
+    "Dell|Laptop|15|NO|Intel i9|7",
+    "Lenovo Thinkpad|Laptop|14|NO|Intel Ultra 5|2",
+
+    "Macbook Air M3|Laptop|15|NO|M3|2",
+    "iPad Pro 13|Tablet|13|NO|A chips|6",
+    "iPad Air 1st gen|Tablet|10.9|NO|A series|10",
+    "Lenovo|Laptop|13|NO|Intel i3|6",
+    "Macbook Air M1|Laptop|13|NO|M1|6",
+    "Macbook Air M4|Laptop|15|NO|M4|1",
+    "MSI Thin 15|Laptop|15.4|YES|Intel i7 13th|4",
+    "Macbook Pro M4|Laptop|14|NO|M4|2",
+    "ASUS TUF|Laptop|15|YES|Intel i7 11th|5",
+    "Samsung|2in1|13|NO|Snapdragon|1",
+
+    "Lenovo|Laptop|15|NO|AMD Ryzen|3",
+    "Macbook Neo|Laptop|13|NO|A20|0.6",
+    "Macbook Air M1|Laptop|13|NO|M1|6",
+    "iPad 11th gen|Tablet|9.7|NO|A chips|3",
+    "iPad Air M4|Tablet|12.9|NO|M4|0.5",
+    "Macbook Pro M1|Laptop|13|NO|M1|5",
+    "Macbook Pro M1|Laptop|13|NO|M1|5",
+    "Asus Vivobook|Laptop|15|NO|Intel i5|3",
+    "Framework 13|Laptop|13|NO|Unknown|2.5",
+    "HP Omnibook X|2in1|14|NO|Snapdragon|1",
+
+    "HP Laptop|Laptop|15|NO|Intel i5|4",
+    "HP Omnibook X|2in1|14|NO|Intel Ultra 5|1",
+    "Lenovo Legion|Laptop|13|YES|AMD Ryzen|2",
+    "HP Omnibook|Laptop|16|NO|Intel i3|1.5",
+    "Lenovo Legion|Laptop|9|NO|AMD Ryzen|1",
+    "HP Omnibook|Laptop|16|NO|Intel i5|3",
+    "Macbook Pro M5|Laptop|16|NO|M5 Pro|0.4",
+    "HP Omnibook|Laptop|14|NO|Snapdragon|1",
+    "HP Chromebook|Laptop|13|NO|Intel i3|5",
+    "Dell|Laptop|15|NO|Intel i9|7",
+
+    "Lenovo Thinkpad|Laptop|14|NO|Intel Ultra 5|2",
+    "Lenovo Thinkpad|Laptop|14|NO|Intel Pentium|15",
+    "Macbook Air M1|Laptop|13|NO|M1|6",
+    "iPad 11th gen|Tablet|9.7|NO|A chips|3",
+    "iPad Air M4|Tablet|12.9|NO|M4|0.5",
+    "Macbook Pro M1|Laptop|13|NO|M1|5",
+    "Macbook Pro M1|Laptop|13|NO|M1|5",
+    "HP Omnibook X|2in1|14|NO|Snapdragon|1",
+    "HP Laptop|Laptop|15|NO|Intel i5|4",
+    "HP Omnibook X|2in1|14|NO|Intel Ultra 5|1",
+
+    "Lenovo Legion|Laptop|13|YES|AMD Ryzen|2",
+    "HP Omnibook|Laptop|16|NO|Intel i3|1.5",
+    "Lenovo Legion|Laptop|9|NO|AMD Ryzen|1",
+    "HP Omnibook|Laptop|16|NO|Intel i5|3",
+    "Mac Studio|Desktop|0|NO|M3 Ultra|3",
+    "Macbook Air M1|Laptop|13|NO|M1|6",
+    "iPad 11th gen|Tablet|9.7|NO|A chips|3",
+    "iPad Air M4|Tablet|12.9|NO|M4|0.5",
+    "HP Laptop|Laptop|15|NO|Intel i5|4",
+    "HP Omnibook X|2in1|14|NO|Intel Ultra 5|1",
+
+    "Lenovo Legion|Laptop|13|YES|AMD Ryzen|2",
+    "HP Omnibook|Laptop|16|NO|Intel i3|1.5",
+    "Lenovo Legion|Laptop|9|NO|AMD Ryzen|1",
+    "HP Omnibook|Laptop|16|NO|Intel i5|3",
+    "Macbook Pro M5|Laptop|16|NO|M5 Pro|0.4",
+    "HP Omnibook|Laptop|14|NO|Snapdragon|1",
+    "HP Chromebook|Laptop|13|NO|Intel i3|5",
+    "Dell|Laptop|15|NO|Intel i9|7",
+    "HP Laptop|Laptop|15|NO|Intel i5|4",
+    "HP Omnibook X|2in1|14|NO|Intel Ultra 5|1",
+
+    "Lenovo Legion|Laptop|13|YES|AMD Ryzen|2",
+    "HP Omnibook|Laptop|16|NO|Intel i3|1.5",
+    "Lenovo Legion|Laptop|9|NO|AMD Ryzen|1",
+    "HP Omnibook|Laptop|16|NO|Intel i5|3",
+    "Macbook Pro M5|Laptop|16|NO|M5 Pro|0.4",
+    "HP Omnibook|Laptop|14|NO|Snapdragon|1",
+    "HP Chromebook|Laptop|13|NO|Intel i3|5",
+    "Dell|Laptop|15|NO|Intel i9|7",
+    "Lenovo Thinkpad|Laptop|14|NO|Intel Ultra 5|2",
+    "iPad Air M4|Tablet|13|NO|M4|1"
+  };
+
+//we create a for loop, where this loops through every index of the data array. remember that data.length is the number of strings in the 
+//array(100).   
+/* also, we call the Split() function on data string, which returns a new string[] array such that an array is v, where V[0] is the brand
+and we go on all the way to v[5] where this is the age of the device in the specified array*/
+
+  for (int i = 0; i < data.length; i++) {
+
+    String[] v = split(data[i], '|');
+//within this loop, we instigate a new Particle object with p using the constructor defined in the Particle class (see below).
+    Particle p = new Particle(
+      i+1,
+      v[0],
+      v[1],
+      float(v[2]),
+      v[3],
+      v[4],
+      float(v[5])
+    );
+
+    particles.add(p);
+  }
+  println("Loaded observations: " + particles.size());
+}
+
+
+
+
+
+// ===============================================================================================================================
+// ===============================================================================================================================
+// ===============================================================================================================================
+// ===============================================================================================================================
+// ===============================================================================================================================
+// PARTICLE CLASS : the main part of the asssessment.
+
+//here, we declare a new class named 'Particle', remember to explain to the assessor that a class is a blueprint for object, so every particle
+//in the visualisation will be an object of this 'Particle' Class.
+class Particle {
+
+  // we have an ID of some sort for each particle to be able to identify them, this is an integer, the rest must be self explanitory
+  //here we have local variables to this class and this class only, of course if you call upon this class within our self made functions
+  //we will be able to access these local variables
+  int id;
+
+  String brand;
+  String style;
+  String gaming;
+  String cpu;
+
+  float screen;
+  float age;
+
+  float angle;
+  float length;
+  float curvature;
+  float speed;
+  float progress;
+
+  float thickness;
+
+  color c;
+//we have created a field that holds the sequence of points making up the particle's curved trajectory.  recall the PVector is the built
+//in class that stores x&y pairs.  we initalize the list as empty(RHS) and we fill it by the createTrack() funct.
+  ArrayList<PVector> track = new ArrayList<PVector>();
+//this is the constructor for the class, it has teh same name as the class 'Particle' and no return type. we have parameters below to 
+//identify the observation ID (this is the int number), brand b, style s, screen size sc, gaming or not g, cpu cp, age of device a.
+  Particle(int number, String b, String s,
+           float sc, String g, String cp, float a) {
+
+    id = number;
+    brand = b;
+    style = s;
+    screen = sc;
+    gaming = g;
+    cpu = cp;
+    age = a;
+
+    //this is to make the particles spread AT RANDOM around the central concourse detector with an angle between 0 and TWO_PI
+    angle = random(TWO_PI);
+
+    //to ensure that the collisions and spread does not look weird and to have it standardised, we make sure that the screen size controls
+    //the track thickness
+    thickness = map(constrain(screen, 7, 18),
+                    7, 18, 0.7, 2.4);
+
+    //this makes the length of the trajectory constraint by the age of the indivisual device, so for ages between 0 and 15 years, we map it 
+    //between 170 and 390 pixles, and older devices get an even longer track
+    length = map(constrain(age, 0, 15),
+                 0, 15, 170, 390);
+
+    //this is to give the tracks a slight curviture to give us the magnetic filed look on the particles
+    curvature = random(-0.8, 0.8);
+
+    //we assign very small random speeds between 0.0015 and 0.005 to make particles draw themselves along thr tracks at diffrent rates, 
+    //makes it look like the actual particle collisions where each particle travels at its own speed depending on a multitude of factors, then
+    //we initalize progress to a random value so that each particle starts drawing partway along its track then then all begining at the centre
+    //simultaniusly, and then we call the getBrandColor() fucntion to return with the particle's brand and get it to c, then we call on the 
+    //particle's own method to calculate and store all the points of the trajectory immediatly after construction in 'createTrack()'
+    speed = random(0.0015, 0.005);
+
+    progress = random(0.55, 1.0);
+
+    c = getBrandColor(brand);
+
+    createTrack();
+  }
+
+  // --------------------------------------------------------
+  // CREATE CURVED PARTICLE TRAJECTORY : we want to define a self made method that builds the list of points 'track' for this particle
+  //within the 'Particle' class :
+
+  void createTrack() {
+//here we empty the track array list such that the trajectory can be recalculated from scratch
+    track.clear();
+//we make a for loop, such that while i=0 & i<=100, we add an additional i to the og i, and it excicutes the below statments :
+    for (int i = 0; i <= 100; i++) {
+
+      float t = i / 100.0;
+
+      float r = length * t;
+
+      float bend = curvature * t * t;
+
+      float a = angle + bend;
+
+      float x = width/2 + cos(a)*r;
+      float y = height/2 + sin(a)*r;
+
+      //as seen - small irregularities make tracks organic and makes it look exactly like the randomised collisions we see in particle physics
+      x += sin(t*12 + id)*t*4;
+      y += cos(t*10 + id)*t*4;
+// here, we create a new PVector holding the computed (x,y) and appends it to the 'track' Array list we have seen above.
+      track.add(new PVector(x, y));
+    }
+  }
+//here, we close the createTrack() for-loop and then we close teh createTrack() method itself - make sure not to make a mistake...
+
+
+// we now define a new method that advances the particle's animation state for each frame : we incriment progress by the particle's speed, such
+//that as progress grws, more of the track becomes visible.  we then make an if loop, which states that if progress > 1, then we allow a 
+//set of statments to occur, and we regeneragte the track points with a new angle
+  void update() {
+
+    progress += speed;
+
+    if (progress > 1.0) {
+      progress = 0.05;
+      angle += random(-0.08, 0.08);
+      createTrack();
+    }
+
+    //we want to make sure that an qxplosion temporarily extends the trajectories - by making an if loop, such that if explosion is active, 
+    //we allow progress to advance extrafast, making the tracks shoot outward during an explosion 
+    if (explosion > 1) {
+      progress += explosion * 0.0001;
+    }
+  }
+//the update() method has been closed, beware - dont attempt to create another update() method by accedent...
+
+
+  // --------------------------------------------------------
+  // DRAW PARTICLE TRACK : here, we create and define the method that draws the particles with the name 'display()'
+
+  void display() {
+
+    int visiblePoints = int(
+      map(constrain(progress, 0, 1), 0, 1,
+          3, track.size())
+    );
+//an if loop to ensure taht if fewer then 2 points are visiable, the line cannot be drawn --> we exit the method early
+    if (visiblePoints < 2) return;
+
+    //an if loop to ensure that we segregate the gaming computers from the other devices by making sure they glow red-ish
+    if (gaming.equals("YES")) {
+
+      stroke(255, 30, 35, 30);
+      strokeWeight(8);
+
+      drawPath(visiblePoints);
+    }
+
+    //this is the main glowing track, we recall c from wayyy above, and have the transparicy set to 45, with thickness of stroke quadrupled.
+    stroke(red(c), green(c), blue(c), 45);
+    strokeWeight(thickness*4);
+//here we draw the main path called 'drawPath' so that we see the path glow for all other devices that are not gaming devices 
+    drawPath(visiblePoints);
+
+    //this is to create the bright central track, same colour, but more opaque for the core internals of the track, and with typical thickness.
+    stroke(red(c), green(c), blue(c), 150);
+    strokeWeight(thickness);
+//and we draw the bright central line on top of the glow
+    drawPath(visiblePoints);
+
+    //we get to showcase/display the bright endpoint 
+    PVector end = track.get(visiblePoints-1);
+
+    noStroke();
+
+    fill(red(c), green(c), blue(c), 35);
+    ellipse(end.x, end.y, 16, 16);
+
+    fill(c);
+    ellipse(end.x, end.y, 3.5, 3.5);
+  }
+// and we close the display() method
+
+//now we define a helper method that draws in the first 'count' points of the track as a continous shape
+  void drawPath(int count) {
+
+    noFill();
+
+    beginShape();
+
+    for (int i = 0; i < count; i++) {
+//as said above, we make a for loop to loop throght the track points to be drawn, and we map it to be opaque at 255 with c colour planned above.
+      PVector p = track.get(i);
+
+      float alpha = map(i, 0, count-1, 30, 255);
+
+      stroke(red(c), green(c), blue(c), alpha);
+
+      vertex(p.x, p.y);
+    }
+
+    endShape();
+  }
+//we finished the shape and drawn the connected line
+//we then closed drawPath() method
+
+
+//now for the last bit of the class ; we define a method that returned the x coordinate of the final track point, and get the last PVector
+//in the list and return its '.x' field.
+  float endX() {
+    return track.get(track.size()-1).x;
+  }
+
+//we then define another method that returns the y-coords of the final track point, adn return the '.y' field 
+  float endY() {
+    return track.get(track.size()-1).y;
+  }
+}
+
+//AND WE CLOSE THE PARTICLE CLASS.......................................................................
+
+
+
+
+
+
+
+
+
+// ===============================================================================================================================
+// ===============================================================================================================================
+// ===============================================================================================================================
+// ===============================================================================================================================
+// ===============================================================================================================================
+// BRAND COLOURS : 
+
+//we will make a function/define it such that it takes a brand name and return a colour 
+color getBrandColor(String brand) {
+//be careful, case sensititve 
+  String b = brand.toLowerCase();
+//setting an if loop where if a device brand is chosen from the array list, it should retrun with the set of colour pre defined below.
+  if (b.contains("mac") || b.contains("ipad"))
+    return color(180, 220, 255);
+
+  if (b.contains("lenovo"))
+    return color(255, 80, 65);
+
+  if (b.contains("hp"))
+    return color(80, 150, 255);
+
+  if (b.contains("asus"))
+    return color(80, 255, 190);
+
+  if (b.contains("acer"))
+    return color(255, 190, 55);
+
+  if (b.contains("msi"))
+    return color(255, 65, 150);
+
+  if (b.contains("dell"))
+    return color(255, 235, 120);
+
+  if (b.contains("samsung"))
+    return color(100, 220, 255);
+
+  if (b.contains("framework"))
+    return color(170, 255, 150);
+
+  return color(210, 210, 220);
+} //if none of the aboce matched, then return a neutral light gray
+
+
+// ==========================================================
+// DETECTOR BACKGROUND : here we will make a method that will define the function that draws the rings and radial lines BEHIND THE PARTICLES
+
+
+void drawDetectorBackground() {
+//saves the current coords syst onto a stack such that 'translate()' will not affect the rest of the sketch.
+  pushMatrix();
+  translate(width/2, height/2);
+
+  noFill();
+
+  //making a for loop to create the concentric detector rings : we loop 8 times to draw 8 rings to make it as realistic as possible, and
+  //we increase the radius of the ring, so we start at 55, and increase it by 48 each itteration.
+  for (int i = 0; i < 8; i++) {
+
+    float r = 55 + i*48;
+
+    stroke(45, 85, 135, 28);
+    strokeWeight(1);
+//rings shape
+    ellipse(0, 0, r*2, r*2);
+  }
+
+  //we make a for loop to create the radial detector guides which gives us the lines within each ellipse - dividing each ellipse into 48 equal
+  //parts, and then we resotre the coordinate system to what it was before pushMatrix(), so subsequent drawings is not shifted to the centre.
+  for (int i = 0; i < 48; i++) {
+
+    float a = TWO_PI*i/48.0;
+
+    stroke(40, 80, 130, 20);
+
+    line(
+      cos(a)*40,
+      sin(a)*40,
+      cos(a)*430,
+      sin(a)*430
+    );
+  }
+
+  popMatrix();
+}
+
+// ==========================================================
+// CENTRAL COLLISION :we now define the function that draws the central collision glow (the blue circles basically when you click or press space)
+
+void drawCollision() {
+
+  float cx = width/2;
+  float cy = height/2;
+
+  noStroke();
+
+  //the outer energy glow
+  fill(20, 100, 255, 12);
+  ellipse(cx, cy, 180, 180);
+//here we draw a very large but faint blue ellipse at the centre
+
+  fill(40, 130, 255, 20);
+  ellipse(cx, cy, 100, 100);
+//and a slightly smaller but brighter ellipse at the centre
+
+  fill(120, 190, 255, 60);
+  ellipse(cx, cy, 35, 35);
+
+  fill(230, 245, 255);
+  ellipse(cx, cy, 8, 8);
+
+  // Collision flash
+  if (explosion > 2) {
+
+    noFill();
+
+    stroke(100, 180, 255, explosion);
+    strokeWeight(2);
+
+    ellipse(cx, cy, explosion*1.2, explosion*1.2);
+  } //basically, here, we are drawing an expanding ring whoese size and alpha are tied to the explosion variable, creating this flash effect.
+}
+
+// ==========================================================
+// FILTERS : we define a function that takes a Particle object, and returns true if it matches the current filter which you can interact with
+
+
+boolean matchesFilter(Particle p) {
+
+  if (filter.equals("ALL")) return true;
+
+  if (filter.equals("LAPTOPS"))
+    return p.style.equals("Laptop");
+
+  if (filter.equals("TABLETS"))
+    return p.style.equals("Tablet");
+
+  if (filter.equals("GAMING"))
+    return p.gaming.equals("YES");
+
+  if (filter.equals("OLD"))
+    return p.age >= 5;
+
+  if (filter.equals("NEW"))
+    return p.age < 2;
+
+  if (filter.equals("APPLE"))
+    return p.brand.toLowerCase().contains("mac") ||
+           p.brand.toLowerCase().contains("ipad");
+
+  return true;
+}
+
+// ==========================================================
+// INFORMATION PANEL : here we define the tooltip pannel function, which gives us the information of the particle when hovered upom
+//see above as to how close do you have to be to a particle as to when it shows up, but when it does, it will have to give you an information
+//box which gives us all the information of the particle, such as the Observation number/what ID is the device, the type, screen, cpu...
+
+
+void drawInformation(Particle p) {
+
+  float x = mouseX + 22;
+  float y = mouseY + 15;
+
+  x = constrain(x, 10, width-220);
+  y = constrain(y, 10, height-145);
+//above is where we want this box to show up, in my case, i need it such that it us not drawn on the left, top, right, or bottom edges of the
+//canvus, so it would be posititioned slightly below and to the right of the mouse cursor.
+  noStroke();
+  fill(5, 15, 32, 235);
+  rect(x, y, 205, 125, 6);
+
+  stroke(p.c);
+  noFill();
+  rect(x, y, 205, 125, 6);
+
+  fill(p.c);
+  textSize(13);
+  text(p.brand, x+12, y+22);
+
+  fill(230);
+  textSize(11);
+
+  text("OBSERVATION: #" + p.id, x+12, y+43);
+  text("TYPE: " + p.style, x+12, y+60);
+  text("SCREEN: " + p.screen + " inches", x+12, y+77);
+  text("CPU: " + p.cpu, x+12, y+94);
+  text("AGE: " + p.age + " years", x+12, y+111);
+}
+
+// ==========================================================
+// INTERFACE : basically, we are making the User interface and defining the drawInterface() function/method.
+
+
+void drawInterface() {
+
+  // Title
+  fill(240);
+  textAlign(LEFT);
+  textSize(27);
+
+  text("DEAR DATA", 35, 43);
+
+  fill(100, 180, 255);
+  textSize(11);
+
+  text("THE DEVICE COLLIDER", 37, 64);
+
+  fill(155);
+  textSize(10);
+
+  text("100 OBSERVATIONS / PARTICLE EVENT DISPLAY",
+       37, 84);
+
+  // Right-side information
+  textAlign(RIGHT);
+
+  fill(130, 190, 255);
+  textSize(12);
+
+  text("OBSERVATIONS: " + particles.size(),
+       width-35, 40);
+
+  fill(150);
+  text("ACTIVE FILTER: " + filter,
+       width-35, 60);
+
+  // Bottom controls
+  textAlign(LEFT);
+
+  fill(180);
+  textSize(11);
+
+  text("1  ALL DEVICES", 35, height-78);
+  text("2  LAPTOPS", 115, height-78);
+  text("3  TABLETS", 220, height-78);
+  text("4  GAMING", 320, height-78);
+  text("5  OLDER DEVICES", 415, height-78);
+  text("6  NEWER DEVICES", 550, height-78);
+  text("7  APPLE", 690, height-78);
+
+  fill(100, 175, 255);
+
+  text("CLICK: COLLISION", 35, height-45);
+  text("SPACE: EXPLOSION", 180, height-45);
+  text("C: CONNECTIONS", 340, height-45);
+  text("P: PAUSE", 490, height-45);
+
+  textAlign(RIGHT);
+  fill(110);
+  text("MOVE MOUSE OVER A TRACK TO INSPECT",
+       width-35, height-45);
+
+  textAlign(LEFT);
+}
+
+// ==========================================================
+// INTERACTION : we are using the built in function that is called automatically whenever there has been an interaction with any of the below.
+
+void mousePressed() {
+  explosion = 180;
+}
+
+void keyPressed() {
+
+  if (key == '1') filter = "ALL DEVICES";
+  if (key == '2') filter = "LAPTOPS";
+  if (key == '3') filter = "TABLETS";
+  if (key == '4') filter = "GAMING";
+  if (key == '5') filter = "OLD";
+  if (key == '6') filter = "NEW";
+  if (key == '7') filter = "APPLE";
+
+  if (key == ' ') explosion = 350;
+
+  if (key == 'c' || key == 'C')
+    showConnections = !showConnections;
+
+  if (key == 'p' || key == 'P')
+    paused = !paused;
+}
